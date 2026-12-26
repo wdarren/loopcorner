@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111317">
+<title>LoopCorner v1.0.0 · 吉他練習室</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css"></head>
+<body><main>
+<header>
+<div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" stroke="#ff8350" stroke-width="4" stroke-linecap="round"><path d="M3 15v7M10 9v19M17 4v28M24 11v14M31 16v4"/></svg><strong>Loop<span>Corner</span></strong><small>v1.0.0</small></div>
+<form id="loadForm"><div class="url"><svg width="26" height="20" viewBox="0 0 26 20"><rect y="1" width="26" height="18" rx="5" fill="#ff3434"/><path fill="white" d="M11 6l7 4-7 4z"/></svg><input id="url" placeholder="貼上 YouTube 影片連結" aria-label="YouTube 連結" required><button class="primary">載入影片</button></div></form>
+<nav><button id="language" type="button">EN</button>
+<button id="historyBtn" aria-label="我的曲庫" title="我的曲庫" class="ghost" data-i="history">我的曲庫</button>
+<button id="focusMode" aria-label="全螢幕" title="全螢幕" class="ghost" data-i="fit">全螢幕</button>
+<button id="help" class="ghost" data-i="help" aria-label="操作說明" title="操作說明"></button></nav>
+</header>
+<div id="msg" role="status"></div>
+<div class="desk" id="desk">
+<section id="player"><div class="screen" id="screen"><canvas id="art" width="1280" height="720"></canvas><div id="video" hidden></div><button id="start" class="primary">貼上連結開始練習</button></div>
+<div class="bar">
+<div class="transport"><button class="ghost" id="back" aria-label="倒退 5 秒" title="倒退 5 秒" data-i="back"></button><button class="primary" id="play" title="播放 / 暫停"></button><button class="ghost" id="forward" aria-label="前進 5 秒" title="前進 5 秒" data-i="forward"></button></div>
+<div class="position">
+<time><span id="now"></span> <small id="total"></small></time>
+<div class="setNow">
+<button id="nowA" title="用目前時間設定起點 A" aria-label="設 A，使用目前播放時間">設 A</button>
+<button id="nowB" title="用目前時間設定終點 B" aria-label="設 B，使用目前播放時間">設 B</button>
+</div>
+</div>
+<div class="row" id="speaker"><span data-i="sound"></span><input class="volume" type="range" id="vol" min="0" max="100" value="80" aria-label="音量"></div></div>
+<div class="row" id="focusBar"><button id="focusA">回到 A</button><button id="focusLoop">循環</button><button id="focusSlower">減速</button><span id="focusRate"></span><button id="focusFaster">加速</button></div></section>
+<div id="splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="影片欄寬" aria-controls="player" aria-valuenow="50" aria-keyshortcuts="ArrowLeft ArrowRight Home End Enter" title="左右拖曳調整欄寬，連點兩下還原"><span aria-hidden="true"></span></div>
+<aside id="practice">
+<div class="clipsHead"><h1 data-i="list">練習區段 <small id="clipCount"></small></h1>
+<span id="laps"></span><button id="seq" class="ghost">依序練習</button></div>
+<div id="list"></div>
+<div class="settings">
+<div class="control speedLine"><span class="controlLabel">速度</span><div id="presets" class="segments"></div></div>
+<div class="control loopLine"><span class="controlLabel">循環</span>
+<button id="loop" data-i="loop">A/B</button>
+<label>間隔 <select id="gap"><option value="0">無</option></select></label>
+<small id="countState"></small>
+<button class="ghost tweak" id="loopConfig" data-i="settings" title="循環設定" aria-label="循環設定">循環設定</button></div>
+<div class="control beatLine"><label for="tempo" class="controlLabel">BPM</label>
+<input type="number" id="tempo" aria-label="原曲 BPM" min="30" max="300" step="0.1" value="100">
+<button id="tap">敲拍 Tap</button><button id="metro" data-i="beat">節拍器</button><span id="lights"></span>
+<button id="toggleSync" data-i="settings" class="ghost tweak" aria-label="節拍設定" title="節拍設定">節拍設定</button></div>
+<div class="control anchorLine"><select id="pointSource" aria-label="小節起點來源"><option value="now">目前播放時間</option><option id="pickedOption" value="picked" disabled>選取點</option><option value="A">起點 A</option><option value="B">終點 B</option></select><button id="anchor">設為小節起點</button><small id="actual"></small></div>
+</div>
+</aside></div>
+<section id="editor">
+<div class="railHead">
+<button id="name" class="ghost" title="修改曲名"></button>
+<div class="row marks"><button id="mark" class="ghost" data-i="flag" title="在目前時間新增標記">新增標記</button><button class="ghost" id="markList" aria-label="管理標記" title="管理標記"></button></div>
+<div class="row guides"><button id="gridBtn" data-i="grid">格線</button><label>吸附 <select id="snap"><option value="off">關閉</option><option value="beat">每拍</option><option value="bar">小節</option></select></label></div>
+<div class="row zoom"><button id="minus" aria-label="縮小" title="縮小">−</button><span id="scale"></span><button id="plus" aria-label="放大" title="放大">＋</button><button id="zoomAB">放大 A/B</button><button id="fit">全曲</button></div>
+</div>
+<div id="rail">
+<canvas id="overview" aria-label="拖曳全曲總覽平移視窗"></canvas>
+<canvas id="wave" aria-label="點擊時間軸定位，拖曳端點、色塊或空白處調整區段"></canvas>
+</div>
+<div class="editBar"><span id="selectionLabel"></span>
+<div class="row unitRow"><span>微調</span>
+<div id="units" class="segments" role="group" aria-label="微調單位">
+<button data-unit="0.01">0.01 秒</button><button data-unit="0.1" class="active" aria-pressed="true">0.1 秒</button><button data-unit="1">1 秒</button><button data-unit="beat">1 拍</button><button data-unit="bar">1 小節</button>
+</div></div>
+<div class="row actions">
+<button id="undo" data-i="undo" class="ghost" aria-label="復原" title="復原"></button>
+<button id="redo" data-i="redo" class="ghost" aria-label="重做" title="重做"></button>
+<button id="reset" class="ghost">重設</button>
+<button id="save" class="primary" data-i="save">儲存區段</button>
+</div>
+</div>
+<div class="trims">
+<div class="trim" id="trimA"><div class="adjust">
+<button id="aLess" title="起點提前" aria-label="起點提前">−</button>
+<button id="a" title="用目前時間設定起點 A" aria-description="按下即可將目前播放時間設為起點" aria-keyshortcuts="A"><b>A</b><span id="at"></span></button>
+<button id="aMore" title="起點延後" aria-label="起點延後">＋</button></div>
+<button class="audition" data-i="play" id="listenA">試聽起點</button></div>
+<div class="trim" id="move"><div class="adjust">
+<button id="earlier" title="整段提前" aria-label="整段提前">−</button>
+<div id="length" title="整段平移"></div>
+<button id="later" title="整段延後" aria-label="整段延後">＋</button></div>
+<button class="audition" data-i="play" id="restart">播放選段</button></div>
+<div class="trim" id="trimB"><div class="adjust">
+<button id="bLess" title="終點提前" aria-label="終點提前">−</button>
+<button id="b" title="用目前時間設定終點 B" aria-description="按下即可將目前播放時間設為終點" aria-keyshortcuts="B"><b>B</b><span id="bt"></span></button>
+<button id="bMore" title="終點延後" aria-label="終點延後">＋</button></div>
+<button class="audition" data-i="play" id="listenB">試聽終點</button></div>
+</div>
+</section>
+<footer><span id="count" aria-live="polite"></span><span id="setResult" role="status"></span><span id="originHelp"></span><span id="modeTip"></span><span id="beatStatus" aria-live="polite"></span><span id="status">自動儲存於此瀏覽器</span></footer>
+</main>
+<dialog id="modal"><div class="dialogHead"><h2 id="heading"></h2><button class="ghost" id="closeBtn" aria-label="關閉視窗">✕</button></div><div id="entries"></div></dialog>
+<input id="json" type="file" hidden accept=".json,application/json">
+<dialog id="loopDialog"><div class="dialogHead"><h2>循環設定</h2><button class="ghost" data-close="loopDialog" aria-label="關閉循環設定">✕</button></div><div class="config">
+<label>前置播放 <select id="lead"><option value="0">無</option><option value="1">1 小節</option><option value="2">2 小節</option></select></label>
+<div class="row"><span>預備拍</span><button id="intro" aria-label="預備拍">啟用</button><select id="beats" aria-label="預備拍數"><option value="2">2 拍</option><option value="4">4 拍</option><option value="8">8 拍</option></select></div>
+<small>「間隔」讓兩輪之間安靜幾秒。「前置播放」會先播 A 前的原曲。若要打完預備拍就從 A 開始，請把前置播放設為「無」。播放次數可在「⋯」內編輯。</small></div></dialog><dialog id="beatDialog"><div class="dialogHead"><h2>節拍設定</h2><button class="ghost" data-close="beatDialog" aria-label="關閉節拍設定">✕</button></div><div id="sync">
+<div class="row wrap left"><label>套用 <select id="scope"><option value="song">全曲</option><option value="clip">此區段</option></select></label>
+<select id="meter" aria-label="拍號"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option><option value="6">6/8</option></select>
+<div class="row wrap" id="bars"><small>從 A 選取</small><button data-bars="4">4 小節</button><button data-bars="8">8 小節</button><button data-bars="16">16 小節</button></div></div>
+<div class="row wrap left"><label>原曲 <input type="number" id="bpm" aria-label="校正 BPM" min="30" max="300" step="0.1"> BPM</label>
+<div class="row wrap compact" id="tempoButtons"><button data-tempo="half">÷2</button><button data-tempo="-1">−1</button><button data-tempo="-0.1">−0.1</button><button data-tempo="0.1">+0.1</button><button data-tempo="1">+1</button><button data-tempo="double">×2</button></div></div>
+<div class="row wrap left"><label>拍點偏移</label><span id="offsetText" class="num"></span>
+<div class="row wrap compact" id="offsetButtons"><button data-ms="-100">-100 ms</button><button data-ms="-50">-50 ms</button><button data-ms="-10">-10 ms</button><button data-ms="10">+10 ms</button><button data-ms="50">+50 ms</button><button data-ms="100">+100 ms</button></div><button class="ghost" id="zeroOffset">歸零</button></div>
+<small>拍點偏移會同步調整格線、節拍器及之後的吸附位置，已選的 A/B 不變。</small>
+<label>節拍器音量 <input type="range" min="0" max="100" id="clickVolume" aria-label="節拍器音量" value="55"></label><small id="syncInfo"></small></div></dialog><dialog id="guide"><div class="dialogHead"><h2>操作說明</h2><button class="ghost" data-close="guide" aria-label="關閉操作說明">✕</button></div><div class="guide">
+<div class="splitHelp">
+<h3>調整欄寬</h3>
+<p>左右拖曳中間的分隔線，瀏覽器會記住比例。連點兩下可還原。鍵盤可用左右鍵調整，按 Enter 還原。</p>
+<button id="resetSplit">還原預設欄寬</button>
+</div>
+<h3>選段與移動</h3>
+<p>點時間軸定位，再按下方的 A、B 或旁邊的時間數字，把目前播放時間設成起點或終點。全螢幕時，改用播放列的「設 A」「設 B」。拖動橘色 A 或青綠色 B 可調整單一端點。拖動色塊可平移整段，拖動外側空白處可建立新選段。若沒有空白處，從時間刻度列拖曳也能重選。</p>
+<p>雙擊或連點兩下色塊放大選段。拖曳上方全曲總覽可平移視窗。時間軸上的旗標可直接跳轉。</p>
+<h3>微調與節拍</h3>
+<p>選好微調單位，再用 A、整段或 B 的加減鍵。1 拍與 1 小節依原曲 BPM 和拍號計算。啟用吸附只會影響拖曳選段，按鍵微調會保留指定的步幅。</p>
+<p>跟著歌曲敲拍約 8 次，在強拍按「設為小節起點」。也可先點選時間軸或指定 A、B 作為基準，再從節拍設定微調。</p>
+<h3>循環播放</h3>
+<p>間隔是兩輪之間的靜音時間。預備拍結束後，若前置播放設為「無」，會從 A 開始。選擇 1 或 2 小節則會先播放 A 前的原曲。</p>
+<h3>儲存與快捷鍵</h3>
+<p>已選的練習區段會自動儲存修改。新選段請按「儲存區段」。開啟「我的曲庫」可匯入或匯出 JSON。</p>
+<p>空白鍵播放／暫停，A、B 設點，L 循環，T 敲拍，左右鍵微調選取的端點。Ctrl 或 ⌘ 加 Z 復原，加 Shift 重做。</p></div></dialog><script>
+const $=id=>document.getElementById(id),on=(id,f)=>$(id).onclick=f,clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const paths={
+ help:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9 9a3 3 0 1 1 5 2.3L12 13v1M12 17v.1',
+ settings:'M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ undo:'M4 10h10a6 6 0 0 1 0 12h-3M4 10l6-6M4 10l6 6',
+ redo:'M20 10H10a6 6 0 0 0 0 12h3M20 10l-6-6M20 10l-6 6',
+ list:'M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1',
+ grid:'M3 4h18v16H3zM9 4v16m6-16v16M3 12h18',
+ history:'M3 12a9 9 0 1 1 3 7M3 5v7h6M12 7v6l4 2',folder:'M2 6h8l2 3h10v11H2zM2 9h20',sound:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14',speed:'M3 18a10 10 0 1 1 18 0H3M12 15l5-6',steps:'M2 19h6v-5h6V9h6V4',beat:'M5 20l5-16h4l5 16zM12 16l8-11M7 16h10',fit:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',loop:'M3 10V8q0-3 3-3h14l-3-3M20 5l-3 3M21 14v2q0 3-3 3H4l3 3M4 19l3-3',save:'M5 3h14v18l-7-5-7 5z',flag:'M5 22V3h14l-3 5 3 5H5',play:'M7 4l13 8-13 8z',pause:'M7 5h3v14H7zM14 5h3v14h-3z',back:'M3 10a9 9 0 1 1 1 7M3 4v6h5',forward:'M21 10a9 9 0 1 0-1 7M21 4v6h-5'}
+function icon(k){let skip=['back','forward'].includes(k);return '<svg width="'+(skip?25:20)+'" height="22" viewBox="0 0 24 24" fill="'+(['play','pause'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/>'+(skip?'<text x="12" y="16" text-anchor="middle" stroke="none" fill="currentColor" font-size="11">5</text>':'')+'</svg>'}
+document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.i)+' '))
+function cover(){
+let c=$('art').getContext('2d'),g=c.createLinearGradient(0,0,0,720),seed=123,r=()=>((seed=seed*16807%2147483647)/2147483647)
+g.addColorStop(0,'#522f47');g.addColorStop(.33,'#de6651');g.addColorStop(.65,'#ffb45e');g.addColorStop(1,'#452536');c.fillStyle=g;c.fillRect(0,0,1280,720)
+c.fillStyle='#ffdf96';c.beginPath();c.arc(922,282,149,0,7);c.fill()
+for(let i=0;i<80;i++){c.fillStyle='#ffc59922';c.fillRect(r()*1280,r()*390,r()*280,1+r()*5)}
+;['#b95143','#883c41','#532b39','#301f30','#151623'].forEach((color,i)=>{c.fillStyle=color;let y=0
+for(let x=0;x<1280;x++){y=y*.96+(r()-.5)*6;let h=310+i*77+60*Math.sin(x/171+i*1.1)+23*Math.sin(x/58+i*4)+y-0.00027*(x-740)**2;c.fillRect(x,h,1,720)
+if(i>=2&&r()<.20){let a=(i-1)**2*(2+r()*11);for(let j=0;j<8;j++){let t=h-a+j*a/10;c.beginPath();c.moveTo(x,t);c.lineTo(x-a*(j+2)/55,t+.36*a);c.lineTo(x+a*(j+2)/55,t+.36*a);c.fill()}}}})
+let im=c.getImageData(0,0,1280,720);for(let i=0;i<im.data.length;i+=4){let d=r()*20-10;for(let j=0;j<3;j++)im.data[i+j]+=d}c.putImageData(im,0,0)
+c.fillStyle='#fff5db';c.font='bold 24px monospace';c.fillText(tr('吉 他 練 習 室'),68,525);c.font='italic bold 94px Georgia';c.fillText('LoopCorner',60,630,1150)}
+</script>
+<script src="i18n.js"></script>
+<script src="model.js"></script><script src="sync.js"></script><script src="app.js"></script><script src="splitter.js"></script><script src="studio.js"></script><script src="timeline.js"></script><script src="transport.js"></script></body></html>
