@@ -46,3 +46,4 @@ npm test
 The suite uses a simulated player and clock for deterministic timing tests. To verify streaming and audio on a device, check the [playback checklist](docs/guide.md#playback-checklist).
 
 [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+<!-- Cloudflare deployment check after reconnecting GitHub. -->
